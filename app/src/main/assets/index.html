@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Random Levels</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Home -->
+<section id="home" class="screen active">
+  <div class="home-wrap">
+    <div class="logo">
+      <div class="dice-row" id="logoIcons"></div>
+      <h1 id="appTitle">مراحل عشوائية</h1>
+      <p class="tag" id="appTag"></p>
+    </div>
+    <div class="home-level" id="homeLevel"></div>
+    <button class="btn big primary" id="btnPlay">▶</button>
+    <button class="btn big" id="btnMap">🗺️</button>
+    <button class="btn big" id="btnTypes">🎲</button>
+    <div class="home-row">
+      <button class="btn small ghost" id="btnSound"></button>
+      <button class="btn small ghost" id="btnLang"></button>
+    </div>
+  </div>
+</section>
+
+<!-- Level map -->
+<section id="map" class="screen">
+  <header class="bar">
+    <button class="icon-btn" data-back>←</button>
+    <h2 id="mapTitle"></h2>
+    <span class="spacer"></span>
+  </header>
+  <div id="mapGrid" class="map-grid"></div>
+</section>
+
+<!-- Stage types -->
+<section id="types" class="screen">
+  <header class="bar">
+    <button class="icon-btn" data-back>←</button>
+    <h2 id="typesTitle"></h2>
+    <span class="spacer"></span>
+  </header>
+  <div id="typesList" class="types-list"></div>
+</section>
+
+<!-- Game -->
+<section id="game" class="screen">
+  <header class="bar game-bar">
+    <button class="icon-btn" id="btnMenu">☰</button>
+    <div class="stage-title">
+      <span class="lv-tag" id="lvTag">1</span>
+      <span class="st-name" id="stName"></span>
+    </div>
+    <div class="hud" id="hud"></div>
+    <button class="icon-btn" id="btnHelp">?</button>
+  </header>
+  <div class="stage" id="stage"></div>
+  <div class="toast" id="toast"></div>
+</section>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <div class="card">
+    <div class="m-emoji" id="mEmoji"></div>
+    <h3 id="mTitle"></h3>
+    <div class="stars" id="mStars"></div>
+    <div class="m-text" id="mText"></div>
+    <div class="m-btns" id="mBtns"></div>
+  </div>
+</div>
+
+<script src="words.js"></script>
+<script src="puzzle.js"></script>
+<script src="core.js"></script>
+<script src="stages/arrows.js"></script>
+<script src="stages/layers.js"></script>
+<script src="stages/scratch.js"></script>
+<script src="stages/match3.js"></script>
+<script src="stages/shooter.js"></script>
+<script src="stages/crossword.js"></script>
+<script src="stages/tiles.js"></script>
+<script src="stages/memory.js"></script>
+<script src="stages/simon.js"></script>
+<script src="stages/lights.js"></script>
+<script src="stages/pipes.js"></script>
+<script src="stages/breakout.js"></script>
+<script src="stages/oddone.js"></script>
+<script>App.boot();</script>
+</body>
+</html>
