@@ -71,6 +71,7 @@
         if (k === odd) {
           ctx.sfx.good();
           el.classList.add('right');
+          ctx.fx.burstAt(el, ['#2be3a0', '#22d3ee', '#ffffff'], 16, 240, 4);
           active = false;
           round++;
           if (round >= rounds) { ctx.done({ win: true, stars: ctx.starsBy(mistakes, 0, 1) }); return; }

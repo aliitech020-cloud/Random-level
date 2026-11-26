@@ -85,8 +85,10 @@
         (parent || svg).appendChild(e);
         return e;
       }
-      el('rect', { x: -0.1, y: -0.1, width: n + 0.2, height: n + 0.2, rx: 0.3, fill: 'rgba(255,255,255,0.06)' });
-      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) el('circle', { cx: c + 0.5, cy: r + 0.5, r: 0.05, fill: 'rgba(255,255,255,0.25)' });
+      var defs = el('defs', {});
+      defs.innerHTML = '<linearGradient id="arBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2170"/><stop offset="1" stop-color="#140f3a"/></linearGradient>';
+      el('rect', { x: -0.1, y: -0.1, width: n + 0.2, height: n + 0.2, rx: 0.35, fill: 'url(#arBg)', stroke: 'rgba(255,255,255,0.16)', 'stroke-width': 0.04 });
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) el('circle', { cx: c + 0.5, cy: r + 0.5, r: 0.055, fill: 'rgba(180,170,255,0.3)' });
 
       function hud() { ctx.hud([ctx.hearts(lives, 3), '🏹 ' + left]); }
       hud();
@@ -118,7 +120,9 @@
       function draw(a, off) {
         var L = a.cells.length - 1;
         var pts = sub(a.path, off, off + L);
-        a.line.setAttribute('points', pts.map(function (p) { return p[0].toFixed(3) + ',' + p[1].toFixed(3); }).join(' '));
+        var ps = pts.map(function (p) { return p[0].toFixed(3) + ',' + p[1].toFixed(3); }).join(' ');
+        a.line.setAttribute('points', ps);
+        a.glow.setAttribute('points', ps);
         var h = at(a.path, off + L);
         a.head.setAttribute('points', headPoly(h[0], h[1], a.dir));
       }
@@ -129,7 +133,8 @@
         a.color = COLORS[i % COLORS.length];
         a.hit = el('polyline', { fill: 'none', stroke: 'rgba(0,0,0,0)', 'stroke-width': 0.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, a.g);
         a.hit.setAttribute('points', a.cells.map(function (p) { return (p[1] + 0.5) + ',' + (p[0] + 0.5); }).join(' '));
-        a.line = el('polyline', { fill: 'none', stroke: a.color, 'stroke-width': 0.17, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, a.g);
+        a.glow = el('polyline', { 'class': 'glow', fill: 'none', stroke: a.color, 'stroke-width': 0.42, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, a.g);
+        a.line = el('polyline', { 'class': 'line', fill: 'none', stroke: a.color, 'stroke-width': 0.19, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, a.g);
         a.head = el('polygon', { fill: a.color, stroke: a.color, 'stroke-width': 0.05, 'stroke-linejoin': 'round' }, a.g);
         draw(a, 0);
         ctx.on(a.g, 'click', function () { tap(a); });
@@ -165,6 +170,8 @@
         var b = blockerOf(a);
         if (!b) {
           ctx.sfx.pop();
+          var rc = svg.getBoundingClientRect(), k = rc.width / (n + 0.2), hd = a.cells[a.cells.length - 1];
+          ctx.fx.burst(rc.left + (hd[1] + 0.6) * k, rc.top + (hd[0] + 0.6) * k, [a.color, '#ffffff'], 12, 200, 4);
           a.gone = true; a.moving = true; busy++;
           a.cells.forEach(function (p) { occ[p[0]][p[1]] = -1; });
           left--;

@@ -71,9 +71,11 @@
         if (!ctx.alive()) return;
         toggle(r, c);
         used++;
+        if (on[r][c]) ctx.fx.burstAt(els[r][c], ['#fff6c9', '#ffd56a'], 6, 140, 3);
         ctx.sfx.note((r * n + c) % 9);
         render();
         if (count() === 0) {
+          ctx.fx.burstAt(grid, ['#ffd56a', '#ffffff', '#ff8a3d'], 40, 380, 5);
           ctx.done({ win: true, stars: used <= k + 1 ? 3 : used <= Math.round(k * 1.6) + 2 ? 2 : 1 });
         } else if (used >= limit) {
           ctx.done({ win: false, msg: ctx.tr('انتهت الضغطات!', 'Out of taps!') });

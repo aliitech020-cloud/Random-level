@@ -8,18 +8,24 @@
 </head>
 <body>
 
+<div class="aurora"><i></i><i></i><i></i></div>
+
 <!-- Home -->
 <section id="home" class="screen active">
   <div class="home-wrap">
-    <div class="logo">
-      <div class="dice-row" id="logoIcons"></div>
-      <h1 id="appTitle">مراحل عشوائية</h1>
-      <p class="tag" id="appTag"></p>
+    <div class="orbit-wrap"><div class="orbit" id="orbit"></div><div class="orb">🎲</div></div>
+    <h1 class="title" id="appTitle">مراحل عشوائية</h1>
+    <p class="tag" id="appTag"></p>
+    <div class="level-card glass">
+      <div class="lc-row"><b id="lcLevel"></b><span id="lcStars"></span></div>
+      <div class="prog"><i id="lcProg"></i></div>
+      <small id="lcNext"></small>
     </div>
-    <div class="home-level" id="homeLevel"></div>
-    <button class="btn big primary" id="btnPlay">▶</button>
-    <button class="btn big" id="btnMap">🗺️</button>
-    <button class="btn big" id="btnTypes">🎲</button>
+    <button class="btn big primary shine" id="btnPlay">▶</button>
+    <div class="home-grid">
+      <button class="btn tile" id="btnMap"></button>
+      <button class="btn tile" id="btnTypes"></button>
+    </div>
     <div class="home-row">
       <button class="btn small ghost" id="btnSound"></button>
       <button class="btn small ghost" id="btnLang"></button>
@@ -34,7 +40,7 @@
     <h2 id="mapTitle"></h2>
     <span class="spacer"></span>
   </header>
-  <div id="mapGrid" class="map-grid"></div>
+  <div id="mapGrid" class="map-grid"><div class="map-inner" id="mapInner"></div></div>
 </section>
 
 <!-- Stage types -->

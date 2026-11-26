@@ -59,6 +59,7 @@
           found++;
           ctx.sfx.good();
           a.el.classList.add('match'); b.el.classList.add('match');
+          ctx.fx.burstAt(a.el, null, 12, 200, 4); ctx.fx.burstAt(b.el, null, 12, 200, 4);
           hud();
           if (found === pairs) ctx.done({ win: true, stars: (tries - used) >= tries * 0.35 ? 3 : (tries - used) >= tries * 0.15 ? 2 : 1 });
           else if (used >= tries) ctx.done({ win: false, msg: ctx.tr('انتهت المحاولات!', 'Out of tries!') });

@@ -104,15 +104,31 @@
       var dust = ctx.canvas(W, H, box);
       dust.c.classList.add('sc-dust');
       var dg2 = dust.g;
-      var dgrad = dg2.createLinearGradient(0, 0, 0, H);
-      dgrad.addColorStop(0, '#9b8b74'); dgrad.addColorStop(1, '#7c6c58');
+      var dgrad = dg2.createLinearGradient(0, 0, W, H);
+      dgrad.addColorStop(0, '#a8977a'); dgrad.addColorStop(0.5, '#8d7c62'); dgrad.addColorStop(1, '#6f604b');
       dg2.fillStyle = dgrad; dg2.fillRect(0, 0, W, H);
-      for (i = 0; i < W * H / 40; i++) {
-        dg2.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.1)';
-        dg2.fillRect(Math.random() * W, Math.random() * H, ctx.rand(1, 3), ctx.rand(1, 3));
+      // soft blotches
+      for (i = 0; i < 40; i++) {
+        var bx = Math.random() * W, by = Math.random() * H, br = ctx.rand(20, 80);
+        var bgr = dg2.createRadialGradient(bx, by, 0, bx, by, br);
+        var light = Math.random() < 0.5;
+        bgr.addColorStop(0, light ? 'rgba(230,215,185,.22)' : 'rgba(60,45,30,.2)');
+        bgr.addColorStop(1, 'rgba(0,0,0,0)');
+        dg2.fillStyle = bgr; dg2.beginPath(); dg2.arc(bx, by, br, 0, Math.PI * 2); dg2.fill();
       }
-      dg2.fillStyle = 'rgba(255,255,255,.45)';
-      dg2.font = '700 18px sans-serif';
+      // grains
+      for (i = 0; i < W * H / 30; i++) {
+        dg2.fillStyle = Math.random() < 0.5 ? 'rgba(255,245,220,.13)' : 'rgba(40,30,20,.16)';
+        dg2.fillRect(Math.random() * W, Math.random() * H, ctx.rand(0.8, 2.6), ctx.rand(0.8, 2.6));
+      }
+      // fine scratches
+      dg2.strokeStyle = 'rgba(255,240,210,.08)'; dg2.lineWidth = 1;
+      for (i = 0; i < 25; i++) {
+        var sx2 = Math.random() * W, sy2 = Math.random() * H, an = Math.random() * Math.PI;
+        dg2.beginPath(); dg2.moveTo(sx2, sy2); dg2.lineTo(sx2 + Math.cos(an) * 40, sy2 + Math.sin(an) * 40); dg2.stroke();
+      }
+      dg2.fillStyle = 'rgba(255,250,235,.55)';
+      dg2.font = '800 20px Baloo, sans-serif';
       dg2.textAlign = 'center';
       dg2.fillText('👆 ' + ctx.tr('امسح هنا', 'Scratch here'), W / 2, H / 2);
 
@@ -134,7 +150,11 @@
         dg2.globalCompositeOperation = 'source-over';
         last = [px, py];
         var now = Date.now();
-        if (now - scratchT > 90) { scratchT = now; ctx.sfx.scratch(); }
+        if (now - scratchT > 90) {
+          scratchT = now; ctx.sfx.scratch();
+          var rb = dust.c.getBoundingClientRect();
+          ctx.fx.burst(rb.left + px, rb.top + py, ['#b9a585', '#8c7a5e', '#d9c9a8'], 4, 90, 2.5);
+        }
       }
       function local(e) { var r = dust.c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
       ctx.drag(dust.c, {
@@ -152,6 +172,7 @@
         if (v === code) {
           ctx.sfx.good();
           dust.c.style.transition = 'opacity .8s'; dust.c.style.opacity = '0';
+          ctx.fx.burstAt(box, ['#ffd85a', '#2be3a0', '#ffffff'], 40, 380, 5);
           ctx.done({ win: true, stars: ctx.starsBy(wrong, 0, 1), msg: ctx.tr('الرمز: ', 'Code: ') + '<b>' + code + '</b>', delay: 1300 });
           return true;
         }

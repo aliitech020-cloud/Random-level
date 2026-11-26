@@ -3,6 +3,7 @@
 // 5 in a row = colour bomb. Collect the goal candies before the moves run out.
 (function () {
   'use strict';
+  var CC = ['#ff3b5c', '#ff8a1f', '#ffd21f', '#22d46b', '#2f9bff', '#c14bff'];
 
   App.register({
     id: 'match3',
@@ -68,7 +69,8 @@
       function renderGoals() {
         goalBar.innerHTML = '';
         goals.forEach(function (g) {
-          var e = ctx.div('m3-goal' + (g.left <= 0 ? ' ok' : ''), goalBar, '<span class="m3-mini c' + g.color + '"><i></i></span><b>' + (g.left > 0 ? g.left : '✔') + '</b>');
+          var e = ctx.div('m3-goal' + (g.left <= 0 ? ' ok' : '') + (g.bump ? ' bump' : ''), goalBar, '<span class="m3-mini c' + g.color + '"><i></i></span><b>' + (g.left > 0 ? g.left : '✔') + '</b>');
+          g.bump = false;
           return e;
         });
         ctx.hud(['👣 ' + moves]);
@@ -167,8 +169,13 @@
           }
           cleared.push(o);
         }
+        var shown = 0;
         cleared.forEach(function (o) {
-          if (o.sp !== 'b') goals.forEach(function (g) { if (g.color === o.color && g.left > 0) g.left--; });
+          if (shown++ < 24) {
+            var rb = o.el.getBoundingClientRect();
+            ctx.fx.burst(rb.left + rb.width / 2, rb.top + rb.height / 2, [CC[o.color] || '#fff', '#ffffff'], cleared.length > 8 ? 4 : 7, 170, 3.5);
+          }
+          if (o.sp !== 'b') goals.forEach(function (g) { if (g.color === o.color && g.left > 0) { g.left--; g.bump = true; } });
           grid[o.r][o.c] = null;
           o.el.classList.add('gone');
           ctx.timeout(function () { o.el.remove(); }, 260);
@@ -235,7 +242,7 @@
               creations.push({ r: at[0], c: at[1], color: col, sp: sp });
             }
           });
-          if (combo > 1) ctx.toast(['👍', '🌟', '🔥', '💥'][Math.min(3, combo - 2)] + ' ' + ctx.tr('كومبو', 'Combo') + ' ×' + combo, 900);
+          if (combo > 1) { var rcb = board.getBoundingClientRect(); ctx.fx.text(rcb.left + rcb.width / 2, rcb.top + rcb.height / 2, ctx.tr('رائع', 'Sweet') + ' ×' + combo, ['#ffd85a', '#ff4fa3', '#22d3ee', '#2be3a0'][combo % 4], 30 + combo * 3); }
           clearCells(list, creations);
           await ctx.wait(240);
           await gravity();

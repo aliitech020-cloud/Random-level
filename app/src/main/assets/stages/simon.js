@@ -70,6 +70,7 @@
         if (showing || !ctx.alive()) return;
         light(k, 220);
         if (seq[input] === k) {
+          ctx.fx.burstAt(pads[k], [COLORS[k], '#ffffff'], 8, 180, 3.5);
           input++;
           hud();
           if (input === seq.length) {

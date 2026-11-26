@@ -72,7 +72,7 @@
           paths += '<line x1="50" y1="50" x2="' + x + '" y2="' + y + '"/>';
         });
         var deg = [1, 2, 4, 8].filter(function (b) { return mask[idx] & b; }).length;
-        svg.innerHTML = '<g class="pipe-o">' + paths + '</g><g class="pipe-i">' + paths + '</g>' +
+        svg.innerHTML = '<g class="pipe-o">' + paths + '</g><g class="pipe-i">' + paths + '</g><g class="pipe-w">' + paths + '</g>' +
           (deg === 1 && idx !== src ? '<circle class="pipe-end" cx="50" cy="50" r="17"/>' : '<circle class="pipe-joint" cx="50" cy="50" r="13"/>');
         e.appendChild(svg);
         if (idx === src) ctx.div('pp-src', e, '🚰');
@@ -114,9 +114,14 @@
         }
         return true;
       }
+      var wasWet = {};
       function render() {
         var wet = flow();
-        els.forEach(function (e, idx) { e.classList.toggle('wet', !!wet[idx]); });
+        els.forEach(function (e, idx) {
+          e.classList.toggle('wet', !!wet[idx]);
+          if (wet[idx] && !wasWet[idx] && e.querySelector('.pp-house') && ctx.alive()) ctx.fx.burstAt(e, ['#2f9bff', '#9fd8ff', '#ffffff'], 8, 150, 3);
+        });
+        wasWet = wet;
         ctx.hud(['💧 ' + Object.keys(wet).length + '/' + N, '🔄 ' + turns]);
         return wet;
       }
@@ -135,6 +140,7 @@
         var wet = render();
         if (solved(wet)) {
           board.classList.add('done');
+          ctx.fx.burstAt(board, ['#2f9bff', '#22d3ee', '#ffffff', '#7c5cff'], 40, 400, 5);
           ctx.done({ win: true, stars: turns <= minTurns * 1.25 + 2 ? 3 : turns <= minTurns * 2 + 4 ? 2 : 1, delay: 1000 });
         }
       }

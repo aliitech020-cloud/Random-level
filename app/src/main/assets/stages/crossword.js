@@ -178,6 +178,7 @@
           selTile = null;
           ctx.sfx.good();
           e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop');
+          ctx.fx.burstAt(e, ['#2be3a0', '#ffffff'], 7, 140, 3);
           afterFill();
         } else {
           ctx.sfx.bad();
@@ -198,7 +199,8 @@
             w.done = true;
             ctx.sfx.coin();
             ctx.toast('✅ ' + w.text);
-            wordCells(i).forEach(function (p) { var e = els[p[0]][p[1]]; e.classList.remove('win'); void e.offsetWidth; e.classList.add('win'); });
+            wordCells(i).forEach(function (p) { var e = els[p[0]][p[1]]; e.classList.remove('win'); void e.offsetWidth; e.classList.add('win'); ctx.fx.burstAt(e, ['#ffd85a', '#2be3a0', '#ffffff'], 5, 160, 3); });
+            if (w.el) ctx.fx.textAt(w.el, '✓', '#2be3a0', 30);
           }
         });
         var all = true;

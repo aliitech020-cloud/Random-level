@@ -185,6 +185,7 @@
               place(other);
               swaps++;
               ctx.sfx.pop();
+              if (t.slot === t.home && t.rot % 360 === 0) ctx.timeout(function () { ctx.fx.burstAt(t.el, ['#2be3a0', '#ffffff'], 6, 120, 3); }, 230);
             }
             place(t);
             check();
@@ -220,6 +221,7 @@
         var ok = tiles.every(function (t) { return t.slot === t.home && t.rot % 360 === 0; });
         if (!ok) return;
         boardEl.classList.add('solved');
+        ctx.fx.burstAt(boardEl, null, 50, 420, 5);
         var extra = swaps - optimal + (rotMode ? Math.max(0, turns - tiles.length) : 0);
         ctx.done({ win: true, stars: extra <= Math.max(2, optimal * 0.3) ? 3 : extra <= optimal ? 2 : 1, delay: 1200 });
       }

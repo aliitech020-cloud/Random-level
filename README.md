@@ -43,6 +43,7 @@ The APK is built automatically by GitHub Actions on every push (`.github/workflo
   - `core.js` – screens, saving, sounds, random level sequence, stage runner and shared helpers.
   - `stages/*.js` – one file per stage type. Each calls `App.register({ id, icon, name, short, help, create(ctx) })`.
   - `words.js`, `puzzle.js` – word list and crossword generator (from Crossy Words).
+  - `fonts/` – Baloo Bhaijaan 2 font (Arabic + Latin, SIL Open Font License), bundled so the game works offline.
 - `app/src/main/java/.../MainActivity.java` – Android WebView wrapper.
 - `tools/check.js` – checks the scripts and generators: `node tools/check.js`.
 

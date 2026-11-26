@@ -161,7 +161,7 @@
               place(cd, false);
               return;
             }
-            if (near(cd)) { cd.x = fx; cd.y = fy; cd.inFrame = true; ctx.sfx.good(); }
+            if (near(cd)) { cd.x = fx; cd.y = fy; cd.inFrame = true; ctx.sfx.good(); ctx.fx.burstAt(frame, ['#ffd85a', '#ffffff'], 10, 220, 3); }
             else {
               cd.inFrame = false;
               cd.x = ctx.clamp(cd.x, W * SC / 2, sz.w - W * SC / 2);
@@ -189,6 +189,7 @@
         if (v === answer) {
           ctx.sfx.good();
           cards.forEach(function (c) { if (c.real) { c.x = fx; c.y = fy; c.inFrame = true; c.rot = 0; } else c.el.style.opacity = '0'; place(c, false); });
+          ctx.fx.burstAt(frame, ['#ffd85a', '#ff8a3d', '#ffffff'], 40, 380, 5);
           ctx.done({ win: true, stars: ctx.starsBy(wrong, 0, 1), msg: ctx.tr('كلمة السر: ', 'Password: ') + '<b>' + answer + '</b>', delay: 1200 });
           return true;
         }
