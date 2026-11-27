@@ -10,8 +10,8 @@
     name: { ar: 'كلمات متقاطعة', en: 'Crossword' },
     short: { ar: 'كلمات متقاطعة إنكليزية بالصور والمرادفات', en: 'English crossword with picture and word clues' },
     help: {
-      ar: '<p>🧩 فوق كل <b>عمود</b> وفي بداية كل <b>صف</b> يوجد تلميح: <b>صورة</b> أو <b>كلمة</b> (مرادف بالإنكليزية). الرقم الصغير هو عدد الحروف. اضغط التلميح لتظليل كلمته.</p><p>🔤 <b>اسحب</b> الحروف من الأسفل وأفلتها على المربع الصحيح (أو اضغط الحرف ثم المربع).</p><p>❌ الحرف الخاطئ يكلفك قلباً.</p><p>💡 زر المساعدة يكشف حرفاً.</p>',
-      en: '<p>🧩 Above every <b>column</b> and at the start of every <b>row</b> there is a clue: a <b>picture</b> or a <b>word</b> (synonym). The small number is the word length. Tap a clue to highlight its word.</p><p>🔤 <b>Drag</b> letters from the rack onto the right squares (or tap a letter, then a square).</p><p>❌ A wrong letter costs a heart.</p><p>💡 The help button reveals a letter.</p>'
+      ar: '<p>🧩 فوق كل <b>عمود</b> وفي بداية كل <b>صف</b> يوجد تلميح: <b>صورة</b> أو <b>كلمة</b> (مرادف بالإنكليزية). الرقم الصغير هو عدد الحروف. اضغط التلميح لتظليل كلمته.</p><p>🔤 <b>اسحب</b> الحروف من الأسفل وأفلتها على المربع الصحيح (أو اضغط الحرف ثم المربع). في المراحل الصعبة يوجد حرف أو حرفان للتمويه.</p><p>❌ الحرف الخاطئ يكلفك قلباً.</p><p>💡 زر المساعدة يكشف حرفاً.</p>',
+      en: '<p>🧩 Above every <b>column</b> and at the start of every <b>row</b> there is a clue: a <b>picture</b> or a <b>word</b> (synonym). The small number is the word length. Tap a clue to highlight its word.</p><p>🔤 <b>Drag</b> letters from the rack onto the right squares (or tap a letter, then a square). On hard levels one or two letters are decoys.</p><p>❌ A wrong letter costs a heart.</p><p>💡 The help button reveals a letter.</p>'
     },
     create: function (ctx) {
       var d = ctx.d;
@@ -19,7 +19,7 @@
       var pz = Puzzle.generate(cwLevel, WORD_DATA, Math.floor(Math.random() * 1e6));
       var R = pz.rows, C = pz.cols, words = pz.words, cells = pz.cells;
       var maxLives = d < 0.3 ? 4 : 3, lives = maxLives, mistakes = 0, hints = d < 0.5 ? 3 : 2, hintsUsed = 0;
-      var distractP = ctx.dv(0.05, 0.3), RACK = 6;
+      var maxDecoys = d < 0.25 ? 0 : d < 0.65 ? 1 : 2, RACK = 6;
       var rack = [], seq = 0, selTile = null, hlWords = [];
 
       var wrap = ctx.div('cw-wrap');
@@ -108,24 +108,26 @@
         eachCell(function (cell) { if (!cell.owner) n[cell.letter] = (n[cell.letter] || 0) + 1; });
         return n;
       }
+      // The rack always holds letters the board still needs, plus at most a couple of decoys.
+      // Tiles that are no longer needed count as decoys, so decoys can never pile up.
       function refill() {
-        var need = needed();
-        rack.forEach(function (t) { if (need[t.ch]) need[t.ch]--; });
+        var need = needed(), keep = [], decoys = 0;
+        rack.forEach(function (t) {
+          if (need[t.ch] > 0) { need[t.ch]--; keep.push(t); }
+          else if (decoys < maxDecoys) { decoys++; keep.push(t); }
+        });
+        rack = keep;
         var pool = [];
         for (var k in need) for (var i = 0; i < need[k]; i++) pool.push(k);
-        var remaining = 0;
-        eachCell(function (cell) { if (!cell.owner) remaining++; });
-        while (rack.length < Math.min(RACK, remaining + 1)) {
-          var ch;
-          if (pool.length && Math.random() > distractP) ch = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
-          else ch = String.fromCharCode(65 + ctx.randi(0, 25));
-          rack.push({ ch: ch, id: ++seq });
-        }
-        // make sure at least one tile is useful
-        var need2 = needed();
-        if (remaining && !rack.some(function (t) { return need2[t.ch]; })) {
-          var keys = Object.keys(need2);
-          rack[0] = { ch: ctx.pick(keys), id: ++seq };
+        while (rack.length < RACK && (pool.length || decoys < maxDecoys)) {
+          if (decoys < maxDecoys && (!pool.length || Math.random() < 0.35)) {
+            var all = needed(), ch, tries = 0;
+            do { ch = String.fromCharCode(65 + ctx.randi(0, 25)); } while (all[ch] && ++tries < 60);
+            rack.splice(ctx.randi(0, rack.length), 0, { ch: ch, id: ++seq });
+            decoys++;
+          } else {
+            rack.splice(ctx.randi(0, rack.length), 0, { ch: pool.splice(Math.floor(Math.random() * pool.length), 1)[0], id: ++seq });
+          }
         }
         renderRack();
       }
@@ -221,9 +223,6 @@
         hints--; hintsUsed++;
         hintLabel();
         ctx.sfx.coin();
-        // drop a rack tile with that letter if it is no longer needed
-        var need = needed(), L = cells[p[0]][p[1]].letter, inRack = rack.filter(function (t) { return t.ch === L; }).length;
-        if (inRack > (need[L] || 0)) rack.splice(rack.findIndex(function (t) { return t.ch === L; }), 1);
         afterFill();
       });
 
@@ -236,7 +235,13 @@
       info.textContent = ctx.tr('اضغط على تلميح لترى كلمته', 'Tap a clue to see its word');
       render();
       refill();
-      return { destroy: function () { document.querySelectorAll('.cw-tile.ghost').forEach(function (x) { x.remove(); }); } };
+      // read-only state for automated tests
+      window.__cwState = function () {
+        var need = needed(), at = {};
+        eachCell(function (cell, r, c) { if (!cell.owner && !at[cell.letter]) at[cell.letter] = [r, c]; });
+        return { rack: rack.map(function (t) { return t.ch; }), need: need, cells: at };
+      };
+      return { destroy: function () { window.__cwState = null; document.querySelectorAll('.cw-tile.ghost').forEach(function (x) { x.remove(); }); } };
     }
   });
 })();
